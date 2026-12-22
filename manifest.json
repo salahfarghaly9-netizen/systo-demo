@@ -1,0 +1,66 @@
+{
+  "name": "Systo — shift swap",
+  "short_name": "Systo",
+  "description": "نظام تبادل الشيفتات — Nextcare Medical Care",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#13332B",
+  "theme_color": "#13332B",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "dir": "rtl",
+  "scope": "./",
+  "categories": [
+    "business",
+    "medical"
+  ],
+  "icons": [
+    {
+      "src": "1-systo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "systo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Swap Requests",
+      "short_name": "Swaps",
+      "description": "View open swap requests",
+      "url": "/?page=swaps",
+      "icons": [
+        {
+          "src": "1-systo-192.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Break Timer",
+      "short_name": "Break",
+      "description": "Start your break timer",
+      "url": "/?page=brk",
+      "icons": [
+        {
+          "src": "1-systo-192.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icon-512.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Nextcare Shift Swap — Dashboard"
+    }
+  ]
+}

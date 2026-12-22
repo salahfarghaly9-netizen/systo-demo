@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13332B">
+<title>Systo - Insights (demo)</title>
+<style>
+:root{--brand:#256054;--brand-dark:#13332B;--brand-light:#E4F0EC;--bg:#F0F4FA;--card:#fff;--border:#DDE4F0;--text:#111827;--text2:#374151;--text3:#5A6472;--green:#0E9F6E;--amber:#B4690E;--red:#B3352B;--r:12px;--rs:8px;--nav:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;padding-bottom:calc(var(--nav) + 24px)}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:19px;margin:0;letter-spacing:-.2px}
+header .sub{font-size:12px;color:var(--text3);margin-top:2px}
+.pill{background:#FBF0DA;color:var(--amber);font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+main{padding:16px 16px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card+.card{margin-top:12px}
+.h2{font-size:17px;margin:0 0 2px}
+.note{font-size:12px;color:var(--text3);margin:0}
+.label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin:0 0 10px}
+select{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--rs);background:var(--card);color:var(--text);width:100%;min-height:44px}
+.filters{display:grid;gap:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tiles.three{grid-template-columns:1fr 1fr 1fr}
+.tile{background:var(--bg);border-radius:var(--rs);padding:12px}
+.tile .n{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.tile .l{font-size:11px;color:var(--text3);margin-top:2px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:14px}
+.chart div{flex:1;background:var(--brand-light);border-radius:4px 4px 0 0;position:relative;min-height:3px}
+.chart div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--text3)}
+.xlab{display:flex;gap:6px;margin-top:6px}
+.xlab span{flex:1;text-align:center;font-size:10px;color:var(--text3)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;table-layout:auto}
+#dt th,#dt td,#mp th,#mp td{white-space:nowrap}
+#dt th:nth-child(n+2),#dt td:nth-child(n+2),#mp th:nth-child(n+2),#mp td:nth-child(n+2){text-align:right}
+#dt td:first-child,#mp td:first-child{min-width:66px}
+#dt,#mp{font-size:12px}
+#dt th,#dt td,#mp th,#mp td{padding:8px 0}
+#dt th,#mp th{font-size:10px;letter-spacing:.2px}
+th{text-align:left;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--text3);font-weight:700;padding:6px 0;border-bottom:1px solid var(--border)}
+td{padding:9px 0;border-bottom:1px solid var(--border);color:var(--text2)}
+td.n{font-weight:700;color:var(--text)}
+.btn{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:var(--rs);background:var(--brand);color:#fff;padding:13px 16px;min-height:48px;width:100%;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--brand);border:1px solid var(--brand)}
+.btn:disabled{background:var(--bg);color:var(--text3);border:1px solid var(--border);cursor:not-allowed}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.tag.ok{background:#E4F5EE;color:var(--green)}
+.tag.low{background:#FBF0DA;color:var(--amber)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:var(--nav);background:var(--card);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+nav a{font-size:12px;font-weight:600;color:var(--text3);text-decoration:none;padding:10px 6px;min-height:44px;display:flex;align-items:center}
+nav a.on{color:var(--brand);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Insights</h1><div class="sub">Sample data - nothing is saved</div></div>
+  <span class="pill">DEMO</span>
+</header>
+<main>
+
+  <div class="card">
+    <p class="label">Filter</p>
+    <div class="filters">
+      <select id="f-week"></select>
+      <select id="f-person"></select>
+      <select id="f-queue"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="h2">Approvals per day</h2>
+    <p class="note" id="chart-note">This week, all people, all queues</p>
+    <div class="chart" id="chart"></div>
+    <div class="xlab" id="xlab"></div>
+  </div>
+
+  <div class="card">
+    <h2 class="h2">Numbers</h2>
+    <div class="tiles three">
+      <div class="tile"><div class="n" id="n-appr">0</div><div class="l">approvals</div></div>
+      <div class="tile"><div class="n" id="n-shift">0</div><div class="l">shifts</div></div>
+      <div class="tile"><div class="n" id="n-per">0</div><div class="l">per shift</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="h2">Raw data</h2>
+    <p class="note" style="margin-bottom:12px">Every shift, person and queue as rows you can pivot yourself.</p>
+    <button class="btn" id="csv" type="button">Download CSV</button>
+  </div>
+
+  <div class="card">
+    <p class="label">Absence patterns</p>
+    <p class="note" style="margin-bottom:6px">Absences by weekday and shift, last 8 weeks.</p>
+    <table id="abs"><thead><tr><th>Day</th><th>Morning</th><th>Evening</th><th>Night</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card">
+    <p class="label">Manpower against output</p>
+    <p class="note" style="margin-bottom:6px">Days under 80 percent manpower and what they cost.</p>
+    <table id="mp"><thead><tr><th>Day</th><th>Manpower</th><th>Approvals</th><th>Lost</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card">
+    <p class="label">Downtime impact by month</p>
+    <table id="dt"><thead><tr><th>Month</th><th>Downtime</th><th>Missed</th><th>Clients</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2 class="h2">Weekly report</h2>
+    <p class="note" id="rep-note" style="margin:6px 0 12px">-</p>
+    <button class="btn" id="rep" type="button" disabled>Send to my email</button>
+    <p class="note" style="margin-top:10px">Sending needs the server that sends mail. On this demo the button stays off, and the report preview above is the real content it would send.</p>
+  </div>
+
+</main>
+<nav>
+  <a href="./">Back to Systo</a>
+  <a class="on" href="#">Insights</a>
+</nav>
+<script>
+var DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var SHIFTS=["Morning","Evening","Night"];
+var PEOPLE=[["p1","Ahmed Mohamed"],["p2","Sara Mahmoud"],["p3","Omar Adel"],["p4","Mona Samir"],["p5","Hany Rashad"],["p6","Nour Hossam"]];
+var QUEUES=[["q1","CR Group"],["q2","Training"],["q3","Internal"],["q4","Allianz Q"],["q5","Brokers Q"]];
+var WEEKS=[["w1","Sun 14 - Sat 20 Dec"],["w2","Sun 21 - Sat 27 Dec"],["w3","Sun 7 - Sat 13 Dec"]];
+var seed=7;
+function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+function ri(a,b){return Math.floor(rnd()*(b-a+1))+a;}
+function fmt(n){var s=String(n),o='',c=0;for(var i=s.length-1;i>=0;i--){o=s.charAt(i)+o;c++;if(c%3===0&&i>0)o=','+o;}return o;}
+var ROWS=[];
+for(var w=0;w<WEEKS.length;w++){
+  for(var d=0;d<7;d++){
+    for(var s=0;s<3;s++){
+      for(var p=0;p<PEOPLE.length;p++){
+        for(var q=0;q<QUEUES.length;q++){
+          if(rnd()<0.35) continue;
+          var manpower=ri(55,100);
+          var base=Math.round(manpower/10)+ri(0,6);
+          ROWS.push({week:WEEKS[w][0],day:d,shift:SHIFTS[s],person:PEOPLE[p][0],pname:PEOPLE[p][1],queue:QUEUES[q][0],qname:QUEUES[q][1],manpower:manpower,approvals:base,absent:rnd()<0.08?1:0});
+        }
+      }
+    }
+  }
+}
+function fill(el,list,all){var h='<option value="">'+all+'</option>';for(var i=0;i<list.length;i++){h+='<option value="'+list[i][0]+'">'+list[i][1]+'</option>';}el.innerHTML=h;}
+fill(document.getElementById("f-week"),WEEKS,"All weeks");
+fill(document.getElementById("f-person"),PEOPLE,"All people");
+fill(document.getElementById("f-queue"),QUEUES,"All queues");
+function current(){return {week:document.getElementById("f-week").value,person:document.getElementById("f-person").value,queue:document.getElementById("f-queue").value};}
+function filtered(){var c=current();return ROWS.filter(function(r){return (!c.week||r.week===c.week)&&(!c.person||r.person===c.person)&&(!c.queue||r.queue===c.queue);});}
+function render(){
+  var c=current(),rows=filtered();
+  var per=[0,0,0,0,0,0,0],shifts={};
+  rows.forEach(function(r){per[r.day]+=r.approvals;shifts[r.week]=1;});
+  var max=Math.max.apply(null,per)||1;
+  var ch="",xl="";
+  for(var i=0;i<7;i++){ch+='<div style="height:'+Math.round(per[i]/max*100)+'%"><span>'+fmt(per[i])+'</span></div>';xl+='<span>'+DAYS[i]+'</span>';}
+  document.getElementById("chart").innerHTML=ch;
+  document.getElementById("xlab").innerHTML=xl;
+  var tot=rows.reduce(function(a,r){return a+r.approvals;},0);
+  var sh=rows.length?Math.round(tot/rows.length*10)/10:0;
+  document.getElementById("n-appr").textContent=fmt(tot);
+  document.getElementById("n-shift").textContent=fmt(rows.length);
+  document.getElementById("n-per").textContent=sh;
+  var wk=c.week?WEEKS.filter(function(x){return x[0]===c.week;})[0][1]:"All weeks";
+  var pn=c.person?PEOPLE.filter(function(x){return x[0]===c.person;})[0][1]:"all people";
+  var qn=c.queue?QUEUES.filter(function(x){return x[0]===c.queue;})[0][1]:"all queues";
+  document.getElementById("chart-note").textContent=wk+", "+pn+", "+qn;
+  document.getElementById("rep-note").textContent="This week: "+fmt(tot)+" approvals across "+fmt(rows.length)+" shift rows, "+sh+" per row. Absences: "+rows.filter(function(r){return r.absent;}).length+". Same report goes out every Sunday 08:00.";
+}
+["f-week","f-person","f-queue"].forEach(function(id){document.getElementById(id).addEventListener("change",render);});
+render();
+var abs={};
+ROWS.forEach(function(r){if(!r.absent)return;var k=r.day+"|"+r.shift;abs[k]=(abs[k]||0)+1;});
+var tb=document.querySelector("#abs tbody"),h="";
+for(var d=0;d<7;d++){h+="<tr><td class='n'>"+DAYS[d]+"</td>";for(var s=0;s<3;s++){h+="<td>"+(abs[d+"|"+SHIFTS[s]]||0)+"</td>";}h+="</tr>";}
+tb.innerHTML=h;
+var mp={};
+ROWS.forEach(function(r){var k=r.week+"|"+r.day;if(!mp[k])mp[k]={manpower:r.manpower,appr:0};mp[k].appr+=r.approvals;});
+var rowsMp=Object.keys(mp).map(function(k){var o=mp[k];return {k:k,manpower:o.manpower,appr:o.appr};}).filter(function(o){return o.manpower<80;}).sort(function(a,b){return a.manpower-b.manpower;}).slice(0,6);
+var mh="";
+rowsMp.forEach(function(o){var wk=o.k.split("|");var lost=Math.round((80-o.manpower)/80*o.appr*10)/10;mh+="<tr><td class='n'>"+DAYS[wk[1]]+"</td><td>"+o.manpower+"%</td><td>"+fmt(o.appr)+"</td><td class='n'>"+lost+"</td></tr>";});
+document.querySelector("#mp tbody").innerHTML=mh;
+var dt=[["Nov 2026","4h 10m",126,318],["Dec 2026","1h 15m",43,112],["Oct 2026","2h 40m",88,205]];
+var dh="";
+dt.forEach(function(r){dh+="<tr><td class='n'>"+r[0]+"</td><td>"+r[1]+"</td><td>"+fmt(r[2])+"</td><td>"+fmt(r[3])+"</td></tr>";});
+document.querySelector("#dt tbody").innerHTML=dh;
+document.getElementById("csv").addEventListener("click",function(){
+  var head="week,day,shift,person,queue,manpower,approvals,absent";
+  var lines=[head];
+  filtered().forEach(function(r){lines.push([WEEKS.filter(function(x){return x[0]===r.week;})[0][1],DAYS[r.day],r.shift,r.pname,r.qname,r.manpower,r.approvals,r.absent].join(","));});
+  var blob=new Blob([lines.join(String.fromCharCode(10))],{type:"text/csv"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="systo-insights.csv";
+  document.body.appendChild(a);a.click();a.remove();
+});
+</script>
+</body>
+</html>
